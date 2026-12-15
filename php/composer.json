@@ -1,0 +1,49 @@
+{
+  "name": "crawlora/dexscreener",
+  "description": "PHP client for Crawlora's hosted DEX Screener API. Access decentralized exchange pairs, multi-chain tokens, profiles, boosts, and orders.",
+  "keywords": [
+    "crawlora",
+    "api-client",
+    "sdk",
+    "web-scraping",
+    "scraping-api",
+    "dexscreener",
+    "dex-screener",
+    "dexscreener-api",
+    "dex-screener-api",
+    "dexscreener-scraper",
+    "dex-screener-scraper",
+    "dexscreener-data",
+    "dex-screener-data",
+    "dexscreener-decentralized-exchange-pairs",
+    "dexscreener-multi-chain-tokens",
+    "dexscreener-profiles",
+    "dexscreener-boosts",
+    "dexscreener-orders"
+  ],
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1",
+    "ext-curl": "*",
+    "ext-json": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Crawlora\\Dexscreener\\": "src/Crawlora/Dexscreener/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Crawlora\\Dexscreener\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "php tests/client_test.php"
+  },
+  "homepage": "https://crawlora.net/?utm_source=packagist&utm_medium=referral&utm_campaign=platform-clients&utm_content=dexscreener-php-homepage",
+  "support": {
+    "source": "https://github.com/Crawlora-org/crawlora-dexscreener",
+    "docs": "https://github.com/Crawlora-org/crawlora-dexscreener/blob/main/php/README.md"
+  }
+}

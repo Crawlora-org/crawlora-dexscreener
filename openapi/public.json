@@ -1,0 +1,767 @@
+{
+  "basePath": "/api/v1",
+  "definitions": {
+    "app.Response": {
+      "description": "The Response struct is used for wrapping the API response with a code, message, and data.",
+      "properties": {
+        "code": {
+          "description": "Code is the HTTP status code or a custom code used to indicate the result of the request\n@example 200",
+          "type": "integer"
+        },
+        "data": {
+          "description": "Data is the response data (can be any object or null)\n@example {\"id\": 1, \"name\": \"John Doe\"}"
+        },
+        "msg": {
+          "description": "Msg is the message that describes the result of the request\n@example \"Request successful\""
+        }
+      },
+      "type": "object"
+    },
+    "dexscreener.ChainInventory": {
+      "properties": {
+        "chain_count": {
+          "description": "ChainCount and DexCount are the size of each value space.",
+          "type": "integer"
+        },
+        "chains": {
+          "description": "Chains is the discovered chain id space, ordered by row count desc then id.",
+          "items": {
+            "$ref": "#/definitions/dexscreener.ChainValue"
+          },
+          "type": "array"
+        },
+        "degraded": {
+          "description": "Degraded is true when at least one source could not be read and had no\nrecent copy to fall back on, so the inventory may be missing values.",
+          "type": "boolean"
+        },
+        "degraded_sources": {
+          "description": "DegradedSources names the upstream routes that failed and contributed\nnothing to this inventory.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dex_count": {
+          "type": "integer"
+        },
+        "dexes": {
+          "description": "Dexes is the discovered dex id space, ordered the same way.",
+          "items": {
+            "$ref": "#/definitions/dexscreener.DexValue"
+          },
+          "type": "array"
+        },
+        "sources": {
+          "description": "Sources lists the upstream routes the inventory was derived from.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "stale_sources": {
+          "description": "StaleSources names the upstream routes that failed on this call and were\nserved from their last successful read (at most staleSourceTTL old).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "dexscreener.ChainValue": {
+      "properties": {
+        "chain_id": {
+          "example": "ethereum",
+          "type": "string"
+        },
+        "observed": {
+          "description": "Observed is true when a live payload read by this call named the chain,\nfalse for a KnownChainIDs entry no payload named (rows is 0 then).",
+          "example": true,
+          "type": "boolean"
+        },
+        "rows": {
+          "example": 12,
+          "type": "integer"
+        },
+        "sample_token_address": {
+          "description": "SampleTokenAddress is one token address seen on this chain, if the source\ncarried one; it is a starting point for the token routes.",
+          "example": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "dexscreener.DexValue": {
+      "properties": {
+        "dex_id": {
+          "example": "uniswap",
+          "type": "string"
+        },
+        "rows": {
+          "example": 8,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "dexscreener.ResponseDoc": {
+      "properties": {
+        "code": {
+          "type": "integer"
+        },
+        "data": {
+          "type": "object"
+        },
+        "msg": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "dexscreener.chainsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/dexscreener.ChainInventory"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "host": "api.crawlora.net",
+  "info": {
+    "contact": {
+      "email": "support@crawlora.net",
+      "name": "API Support",
+      "url": "https://crawlora.net"
+    },
+    "description": "Crawlora is a hosted web-data and SERP API: call documented REST endpoints and get normalized JSON instead of HTML to parse — across search/SERP, maps and local, e-commerce, app stores, social, media and finance. One API key; Crawlora runs the proxy rotation, headless browsers and parsing behind the scenes. Billed pay-on-success: charged only on a successful 2xx response, 1-10 credits per call, with a free tier of 2,000 credits per month and no card. A hosted MCP server (mcp.crawlora.net/mcp) exposes the same catalog as agent tools. Search endpoints accept `q` as a universal alias for whichever search-term parameter they document (`query`, `term`, `keyword`, or Amazon's `k`), so one parameter name works across the whole catalog; an explicitly supplied documented name always wins.",
+    "license": {
+      "name": "Crawlora Terms of Service",
+      "url": "https://crawlora.net/terms"
+    },
+    "termsOfService": "https://crawlora.net/terms",
+    "title": "Crawlora API",
+    "version": "1.2",
+    "x-logo": {
+      "altText": "Crawlora",
+      "backgroundColor": "#FFFFFF",
+      "url": "https://raw.githubusercontent.com/Crawlora-org/crawlora-mcp/main/assets/logo-400x400.png"
+    }
+  },
+  "paths": {
+    "/dexscreener/ads": {
+      "get": {
+        "description": "Returns the latest token ad placements from DEX Screener's public API: each row carries the dexscreener.com page url, chainId, tokenAddress, date, ad type and, when the ad carries one, impressions or durationHours. The upstream takes no filter or pagination parameter and every upstream field is returned unchanged.",
+        "operationId": "dexscreener-ads",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/dexscreener.ResponseDoc"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List DEX Screener token ads",
+        "tags": [
+          "dexscreener"
+        ]
+      }
+    },
+    "/dexscreener/chains": {
+      "get": {
+        "description": "Returns the chain-id and dex-id value space for the chain-scoped routes: every chainId and dexId named by DEX Screener's own token-profile, token-boost, community-takeover and ad lists and by four broad pair searches, each with the number of rows that named it and, for a chain, one sample token address, plus the 60 chain ids DEX Screener was verified to accept on 2026-12-06 (observed=false, rows 0 when no live payload named them). DEX Screener publishes no chain endpoint, so this inventory is derived. The dex space is a lower bound. Values are ordered by row count, most-used first. A source read is reused for five minutes; when a source fails the route still answers from its last read (stale_sources) or flags it in degraded_sources, and returns an error only when every source fails.",
+        "operationId": "dexscreener-chains",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/dexscreener.chainsResponseDoc"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List DEX Screener chains and DEX venues",
+        "tags": [
+          "dexscreener"
+        ]
+      }
+    },
+    "/dexscreener/community-takeovers": {
+      "get": {
+        "description": "Returns the latest community takeover claims from DEX Screener's public API: each row carries the dexscreener.com page url, chainId, tokenAddress, icon, header, openGraph image, description, links and claimDate. The upstream takes no filter or pagination parameter and every upstream field is returned unchanged.",
+        "operationId": "dexscreener-community-takeovers",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/dexscreener.ResponseDoc"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List DEX Screener community takeovers",
+        "tags": [
+          "dexscreener"
+        ]
+      }
+    },
+    "/dexscreener/metas": {
+      "get": {
+        "description": "Returns the trending metas (themes such as cat, dog, ai, stonks) from DEX Screener's public API: each row carries the meta name, slug, description, icon, aggregate marketCap, liquidity, volume, tokenCount and the marketCapChange and marketCapDelta windows (m5, h1, h6, h24). The upstream takes no filter, sort or pagination parameter and every upstream field is returned unchanged. Use a returned slug with the meta route to list the meta's pairs.",
+        "operationId": "dexscreener-metas",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/dexscreener.ResponseDoc"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List DEX Screener trending metas",
+        "tags": [
+          "dexscreener"
+        ]
+      }
+    },
+    "/dexscreener/metas/{slug}": {
+      "get": {
+        "description": "Returns one meta (theme) from DEX Screener's public API: the meta fields of the trending list plus the pairs array of the pair records that make up the meta (44 for cat on 2026-12-06), each in the same shape as the pair route. Discover slugs from the metas route; a slug outside that list answers 404 (the upstream answers an unknown slug with an empty HTTP 500). Slugs are case-insensitive. The upstream takes no filter, sort or pagination parameter.",
+        "operationId": "dexscreener-meta",
+        "parameters": [
+          {
+            "description": "Meta slug from the metas route",
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "type": "string",
+            "x-example": "cat"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/dexscreener.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get one DEX Screener meta with its pairs",
+        "tags": [
+          "dexscreener"
+        ]
+      }
+    },
+    "/dexscreener/multi-chain/tokens/{token_addresses}": {
+      "get": {
+        "description": "Returns pairs for one to 30 comma-separated token addresses without naming a chain, mirroring DEX Screener's /latest/dex/tokens batch.",
+        "operationId": "dexscreener-tokens-multi-chain",
+        "parameters": [
+          {
+            "description": "One to 30 comma-separated token addresses",
+            "in": "path",
+            "name": "token_addresses",
+            "required": true,
+            "type": "string",
+            "x-example": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/dexscreener.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get pair data for token addresses across chains",
+        "tags": [
+          "dexscreener"
+        ]
+      }
+    },
+    "/dexscreener/orders/{chain_id}/{token_address}": {
+      "get": {
+        "description": "Returns the paid order records (token profile, token ad, trending bar ad, community takeover) and the purchased boost records for one token on one chain from DEX Screener public orders API.",
+        "operationId": "dexscreener-orders",
+        "parameters": [
+          {
+            "description": "DEX Screener chain id",
+            "in": "path",
+            "name": "chain_id",
+            "required": true,
+            "type": "string",
+            "x-example": "solana"
+          },
+          {
+            "description": "Token address on the selected chain",
+            "in": "path",
+            "name": "token_address",
+            "required": true,
+            "type": "string",
+            "x-example": "So11111111111111111111111111111111111111112"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/dexscreener.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a token's order records",
+        "tags": [
+          "dexscreener"
+        ]
+      }
+    },
+    "/dexscreener/pairs/{chain_id}/{pair_id}": {
+      "get": {
+        "description": "Returns pair market data for one chain and one to 30 comma-separated pair identifiers from DEX Screener's public API.",
+        "operationId": "dexscreener-pair",
+        "parameters": [
+          {
+            "description": "DEX Screener chain id",
+            "in": "path",
+            "name": "chain_id",
+            "required": true,
+            "type": "string",
+            "x-example": "ethereum"
+          },
+          {
+            "description": "One to 30 comma-separated pair identifiers on the selected chain",
+            "in": "path",
+            "name": "pair_id",
+            "required": true,
+            "type": "string",
+            "x-example": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/dexscreener.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get DEX Screener pairs",
+        "tags": [
+          "dexscreener"
+        ]
+      }
+    },
+    "/dexscreener/search": {
+      "get": {
+        "description": "Returns the pair matches from DEX Screener's public market-data search API.",
+        "operationId": "dexscreener-search",
+        "parameters": [
+          {
+            "description": "Token name, symbol, address, or pair address; at least 2 characters",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "type": "string",
+            "x-example": "SOL/USDC"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/dexscreener.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Search DEX Screener pairs",
+        "tags": [
+          "dexscreener"
+        ]
+      }
+    },
+    "/dexscreener/token-boosts": {
+      "get": {
+        "description": "Returns the latest or top boosted tokens from DEX Screener's public token-boosts API.",
+        "operationId": "dexscreener-token-boosts",
+        "parameters": [
+          {
+            "description": "Return the top boosted tokens instead of the latest boosts",
+            "in": "query",
+            "name": "top",
+            "type": "boolean",
+            "x-example": false
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/dexscreener.ResponseDoc"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List DEX Screener boosted tokens",
+        "tags": [
+          "dexscreener"
+        ]
+      }
+    },
+    "/dexscreener/token-pairs/{chain_id}/{token_address}": {
+      "get": {
+        "description": "Returns the pair records for one token on a DEX Screener chain.",
+        "operationId": "dexscreener-token-pairs",
+        "parameters": [
+          {
+            "description": "DEX Screener chain id",
+            "in": "path",
+            "name": "chain_id",
+            "required": true,
+            "type": "string",
+            "x-example": "ethereum"
+          },
+          {
+            "description": "Token address on the selected chain",
+            "in": "path",
+            "name": "token_address",
+            "required": true,
+            "type": "string",
+            "x-example": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/dexscreener.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List pairs for a token",
+        "tags": [
+          "dexscreener"
+        ]
+      }
+    },
+    "/dexscreener/token-profiles": {
+      "get": {
+        "description": "Returns the latest or most recently updated token profiles from DEX Screener's public token-profiles API. The upstream ignores a chain filter, so none is exposed.",
+        "operationId": "dexscreener-token-profiles",
+        "parameters": [
+          {
+            "description": "Return profiles by most recent update instead of newest profiles",
+            "in": "query",
+            "name": "recent_updates",
+            "type": "boolean",
+            "x-example": false
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/dexscreener.ResponseDoc"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List DEX Screener token profiles",
+        "tags": [
+          "dexscreener"
+        ]
+      }
+    },
+    "/dexscreener/tokens/{chain_id}/{token_addresses}": {
+      "get": {
+        "description": "Returns pairs associated with one to 30 comma-separated token addresses on a DEX Screener chain, matching the upstream request shape.",
+        "operationId": "dexscreener-tokens",
+        "parameters": [
+          {
+            "description": "DEX Screener chain id",
+            "in": "path",
+            "name": "chain_id",
+            "required": true,
+            "type": "string",
+            "x-example": "solana"
+          },
+          {
+            "description": "One to 30 comma-separated token addresses",
+            "in": "path",
+            "name": "token_addresses",
+            "required": true,
+            "type": "string",
+            "x-example": "So11111111111111111111111111111111111111112"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/dexscreener.ResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get pair data for token addresses on one chain",
+        "tags": [
+          "dexscreener"
+        ]
+      }
+    }
+  },
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "in": "header",
+      "name": "x-api-key",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "dexscreener"
+    }
+  ]
+}

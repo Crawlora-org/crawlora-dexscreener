@@ -1,0 +1,390 @@
+{
+  "platform": "dexscreener",
+  "operationCount": 13,
+  "operationIds": [
+    "dexscreener-ads",
+    "dexscreener-chains",
+    "dexscreener-community-takeovers",
+    "dexscreener-meta",
+    "dexscreener-metas",
+    "dexscreener-orders",
+    "dexscreener-pair",
+    "dexscreener-search",
+    "dexscreener-token-boosts",
+    "dexscreener-token-pairs",
+    "dexscreener-token-profiles",
+    "dexscreener-tokens",
+    "dexscreener-tokens-multi-chain"
+  ],
+  "methods": {
+    "ads": "dexscreener-ads",
+    "chains": "dexscreener-chains",
+    "community_takeovers": "dexscreener-community-takeovers",
+    "metas": "dexscreener-metas",
+    "meta": "dexscreener-meta",
+    "tokens_multi_chain": "dexscreener-tokens-multi-chain",
+    "orders": "dexscreener-orders",
+    "pair": "dexscreener-pair",
+    "search": "dexscreener-search",
+    "token_boosts": "dexscreener-token-boosts",
+    "token_pairs": "dexscreener-token-pairs",
+    "token_profiles": "dexscreener-token-profiles",
+    "tokens": "dexscreener-tokens"
+  },
+  "operations": {
+    "dexscreener-ads": {
+      "id": "dexscreener-ads",
+      "method": "GET",
+      "path": "/dexscreener/ads",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "dexscreener-chains": {
+      "id": "dexscreener-chains",
+      "method": "GET",
+      "path": "/dexscreener/chains",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "dexscreener-community-takeovers": {
+      "id": "dexscreener-community-takeovers",
+      "method": "GET",
+      "path": "/dexscreener/community-takeovers",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "dexscreener-metas": {
+      "id": "dexscreener-metas",
+      "method": "GET",
+      "path": "/dexscreener/metas",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "dexscreener-meta": {
+      "id": "dexscreener-meta",
+      "method": "GET",
+      "path": "/dexscreener/metas/{slug}",
+      "pathParams": [
+        "slug"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Meta slug from the metas route",
+          "in": "path",
+          "name": "slug",
+          "required": true,
+          "type": "string",
+          "x-example": "cat"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "dexscreener-tokens-multi-chain": {
+      "id": "dexscreener-tokens-multi-chain",
+      "method": "GET",
+      "path": "/dexscreener/multi-chain/tokens/{token_addresses}",
+      "pathParams": [
+        "token_addresses"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "One to 30 comma-separated token addresses",
+          "in": "path",
+          "name": "token_addresses",
+          "required": true,
+          "type": "string",
+          "x-example": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "dexscreener-orders": {
+      "id": "dexscreener-orders",
+      "method": "GET",
+      "path": "/dexscreener/orders/{chain_id}/{token_address}",
+      "pathParams": [
+        "chain_id",
+        "token_address"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "DEX Screener chain id",
+          "in": "path",
+          "name": "chain_id",
+          "required": true,
+          "type": "string",
+          "x-example": "solana"
+        },
+        {
+          "description": "Token address on the selected chain",
+          "in": "path",
+          "name": "token_address",
+          "required": true,
+          "type": "string",
+          "x-example": "So11111111111111111111111111111111111111112"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "dexscreener-pair": {
+      "id": "dexscreener-pair",
+      "method": "GET",
+      "path": "/dexscreener/pairs/{chain_id}/{pair_id}",
+      "pathParams": [
+        "chain_id",
+        "pair_id"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "DEX Screener chain id",
+          "in": "path",
+          "name": "chain_id",
+          "required": true,
+          "type": "string",
+          "x-example": "ethereum"
+        },
+        {
+          "description": "One to 30 comma-separated pair identifiers on the selected chain",
+          "in": "path",
+          "name": "pair_id",
+          "required": true,
+          "type": "string",
+          "x-example": "0x88e6A0c2dDD26FEEb64F039a2c41296FcB3f5640"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "dexscreener-search": {
+      "id": "dexscreener-search",
+      "method": "GET",
+      "path": "/dexscreener/search",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "q",
+          "in": "query",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Token name, symbol, address, or pair address; at least 2 characters",
+          "in": "query",
+          "name": "q",
+          "required": true,
+          "type": "string",
+          "x-example": "SOL/USDC"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "dexscreener-token-boosts": {
+      "id": "dexscreener-token-boosts",
+      "method": "GET",
+      "path": "/dexscreener/token-boosts",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "top",
+          "in": "query",
+          "type": "boolean"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Return the top boosted tokens instead of the latest boosts",
+          "in": "query",
+          "name": "top",
+          "type": "boolean",
+          "x-example": false
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "dexscreener-token-pairs": {
+      "id": "dexscreener-token-pairs",
+      "method": "GET",
+      "path": "/dexscreener/token-pairs/{chain_id}/{token_address}",
+      "pathParams": [
+        "chain_id",
+        "token_address"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "DEX Screener chain id",
+          "in": "path",
+          "name": "chain_id",
+          "required": true,
+          "type": "string",
+          "x-example": "ethereum"
+        },
+        {
+          "description": "Token address on the selected chain",
+          "in": "path",
+          "name": "token_address",
+          "required": true,
+          "type": "string",
+          "x-example": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "dexscreener-token-profiles": {
+      "id": "dexscreener-token-profiles",
+      "method": "GET",
+      "path": "/dexscreener/token-profiles",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "recent_updates",
+          "in": "query",
+          "type": "boolean"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Return profiles by most recent update instead of newest profiles",
+          "in": "query",
+          "name": "recent_updates",
+          "type": "boolean",
+          "x-example": false
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "dexscreener-tokens": {
+      "id": "dexscreener-tokens",
+      "method": "GET",
+      "path": "/dexscreener/tokens/{chain_id}/{token_addresses}",
+      "pathParams": [
+        "chain_id",
+        "token_addresses"
+      ],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "DEX Screener chain id",
+          "in": "path",
+          "name": "chain_id",
+          "required": true,
+          "type": "string",
+          "x-example": "solana"
+        },
+        {
+          "description": "One to 30 comma-separated token addresses",
+          "in": "path",
+          "name": "token_addresses",
+          "required": true,
+          "type": "string",
+          "x-example": "So11111111111111111111111111111111111111112"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    }
+  }
+}
